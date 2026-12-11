@@ -72,13 +72,62 @@
   //
   // Model picker: the admin NEVER types a Model ID. Each provider
   // shows the models the backend already works with (Worker
-  // providerChatUrl + Providers.java defaults + Groq free-tier
-  // models). Only "Other" keeps a free-text Model ID + Endpoint URL.
+  // providerChatUrl + the provider's own live /v1/models or docs).
+  // Only "Other" keeps a free-text Model ID + Endpoint URL.
+  //
+  // FREE-API MODEL LISTS — snapshot 2026-12-11, verified live that
+  // day (each provider's own /v1/models endpoint or docs; anything
+  // that 404'd or moved to Enterprise/paid was dropped):
+  // - Groq (free, no card): docs console.groq.com/docs/models.
+  //   llama-3.3-70b-versatile + llama-3.1-8b-instant are
+  //   ENTERPRISE-only on Groq now — NOT in this list. If a model
+  //   the admin added earlier was one of those, its calls will
+  //   fail with the provider's error until he replaces it.
+  // - Gemini (Google AI Studio, free, no card): gemini-2.5-flash
+  //   and gemini-2.0-flash were DEPRECATED 2026-12-01 — removed.
+  // - OpenRouter :free: LIVE snapshot from
+  //   https://openrouter.ai/api/v1/models (pricing.prompt == "0"
+  //   and pricing.completion == "0", chat models only; Lyria
+  //   audio models and the openrouter/free router alias excluded).
+  //   The free list changes weekly — refresh with:
+  //     curl -s https://openrouter.ai/api/v1/models | python3 -c \
+  //       "import json,sys; d=json.load(sys.stdin); print([m['id'] for m in d['data'] if (m.get('pricing') or {}).get('prompt') in ('0',0) and (m.get('pricing') or {}).get('completion') in ('0',0)])"
+  // - Cerebras: NOTE — "free" is a one-time $5 trial credit that
+  //   needs a verified payment method and expires in 30 days
+  //   (docs Dec 2026). No permanent free tier, no card-free key.
+  // - SambaNova (free, no card): live /v1/models 2026-12-11 lists
+  //   only these 4 — Meta-Llama-3.3-70B-Instruct is gone.
+  // - NVIDIA NIM (free): live /v1/models 2026-12-11.
+  // - Mistral: NOT listed — its free API tier ended Nov 2026;
+  //   API keys now need billing activation (docs 2026-11-18).
+  //   Use "Other" with endpoint
+  //   https://api.mistral.ai/v1/chat/completions if he ever has
+  //   a paid key.
+  // - Cloudflare Workers AI: NOT listed — not OpenAI-compatible
+  //   (REST /ai/run/ + account ID + token); needs a separate
+  //   worker branch + a new Admin Panel field (account ID).
   const PROVIDER_MODELS = {
     chatgpt: ["gpt-4o-mini", "gpt-4o"],
-    gemini: ["gemini-2.5-flash", "gemini-2.0-flash"],
+    gemini: ["gemini-3.8-flash", "gemini-3.5-flash-lite",
+      "gemini-3.1-flash-lite", "gemini-flash-latest",
+      "gemma-4-31b-it", "gemma-4-26b-a4b-it"],
     groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b",
-      "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+      "qwen/qwen3.8-27b"],
+    openrouter: ["meta/muse-ember-1.1:free",
+      "~recursive/flint-latest:free", "recursive/flint-v1.1:free",
+      "scaledown/toolcall:free", "liquid/lfm-3-1.7b:free",
+      "nvidia/nemotron-3.5-super-vl:free",
+      "nvidia/nemotron-3.5-lightning:free",
+      "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "google/gemma-4-26b-a4b-it:free",
+      "google/gemma-4-31b-it:free"],
+    cerebras: ["gpt-oss-120b", "qwen-3.8-27b"],
+    sambanova: ["GLM-5.3", "MiniMax-M3.1-Flash",
+      "gemma-4-31B-it", "gpt-oss-120b"],
+    nvidia: ["nvidia/nemotron-3.5-lightning-30b-a3b",
+      "nvidia/nemotron-3.5-super-vl-120b-a12b",
+      "z-ai/glm-5.3-flash", "google/gemma-3-12b-it"],
     other: [],
   };
   function refreshModelPicker() {
