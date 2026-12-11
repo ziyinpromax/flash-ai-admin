@@ -103,9 +103,19 @@
   //   Use "Other" with endpoint
   //   https://api.mistral.ai/v1/chat/completions if he ever has
   //   a paid key.
-  // - Cloudflare Workers AI: NOT listed — not OpenAI-compatible
-  //   (REST /ai/run/ + account ID + token); needs a separate
-  //   worker branch + a new Admin Panel field (account ID).
+  // - Cloudflare Workers AI (2026-12-12): listed below. NOT
+  //   OpenAI-compatible — the worker has its own /ai/run/ branch
+  //   and the account is fixed by a worker secret, so there is NO
+  //   Account ID field here. The key is OPTIONAL for this provider:
+  //   blank = use the stored key; a key entered here is used for
+  //   that model only. Free tier: 10,000 neurons/day on the account.
+  //   Muse Ember 1.1 (Meta) is from the user's own dashboard
+  //   screenshot (Text Generation, Reasoning, Multimodal;
+  //   $0.00/1M input tokens). Model IDs verified against the
+  //   Workers AI catalog (developers.cloudflare.com/workers-ai/models/)
+  //   the same day. No model is ever auto-entered — this list only
+  //   fills the picker; a CF model becomes usable only when the
+  //   admin adds it here.
   const PROVIDER_MODELS = {
     chatgpt: ["gpt-4o-mini", "gpt-4o"],
     gemini: ["gemini-3.8-flash", "gemini-3.5-flash-lite",
@@ -128,6 +138,24 @@
     nvidia: ["nvidia/nemotron-3.5-lightning-30b-a3b",
       "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "z-ai/glm-5.3-flash", "google/gemma-3-12b-it"],
+    cloudflare: [
+      "@cf/meta/muse-ember-1.1",
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/openai/gpt-oss-120b",
+      "@cf/openai/gpt-oss-20b",
+      "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/qwen/qwen3.8-27b",
+      "@cf/qwen/qwen3-30b-a3b-fp8",
+      "@cf/qwen/qwq-32b",
+      "@cf/google/gemma-4-26b-a4b-it",
+      "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "@cf/meta/llama-3.1-8b-instruct-fp8",
+      "@cf/meta/llama-3.2-1b-instruct",
+      "@cf/meta/llama-3.2-3b-instruct",
+      "@cf/meta/llama-3.2-11b-vision-instruct",
+      "@cf/meta/llama-4-scout-17b-16e-instruct",
+    ],
     other: [],
   };
   function refreshModelPicker() {
@@ -141,6 +169,7 @@
       $("modelSelect").innerHTML = list.map((m) =>
         "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
     }
+    $("modelKeyNote").hidden = provider !== "cloudflare";
   }
   let cachedModels = [];
   async function loadModels() {
@@ -149,18 +178,23 @@
     cachedModels = r.models || [];
     const body = $("modelsBody");
     if (!r.models.length) {
-      body.innerHTML = '<tr><td colspan="6" class="muted">Model မရှိသေးပါ — အထက်က form မှာ ထည့်ပါ။</td></tr>';
+      body.innerHTML = '<tr><td colspan="7" class="muted">Model မရှိသေးပါ — အထက်က form မှာ ထည့်ပါ။</td></tr>';
       return;
     }
     body.innerHTML = r.models.map((m) => {
       const expert = m.is_expert === 1;
+      const on = m.enabled !== 0;
       return "<tr><td>" + esc(m.display_name) + "<br><span class='muted small'>" + esc(m.model_id || "") + "</span></td>"
         + "<td>" + esc(m.provider) + "</td>"
         + "<td>" + esc(m.version || "—") + "</td>"
         + "<td class='small'>" + esc(m.key_masked || "") + "</td>"
+        + "<td><span class='badge " + (on ? "active" : "blocked") + "'>"
+        + (on ? "On ✓" : "Off") + "</span></td>"
         + "<td><span class='badge " + (expert ? "active" : "blocked") + "'>"
         + (expert ? "Expert ✓" : "—") + "</span></td>"
-        + "<td><button class='ghost' data-mact='expert' data-id='" + m.id + "' data-expert='" + (expert ? "0" : "1") + "'>"
+        + "<td><button class='ghost' data-mact='toggle' data-id='" + m.id + "' data-enabled='" + (on ? "0" : "1") + "'>"
+        + (on ? "ပိတ်မည်" : "ဖွင့်မည်") + "</button> "
+        + "<button class='ghost' data-mact='expert' data-id='" + m.id + "' data-expert='" + (expert ? "0" : "1") + "'>"
         + (expert ? "Expert ဖြုတ်မည်" : "Expert လုပ်မည်") + "</button> "
         + "<button class='danger' data-mact='del' data-id='" + m.id + "' data-name='" + esc(m.display_name) + "'>ဖျက်မည်</button></td></tr>";
     }).join("");
@@ -297,8 +331,11 @@
       endpoint_url: $("modelEndpoint").value.trim(),
       is_expert: $("modelExpert").checked ? "1" : "0",
     };
-    if (!form.display_name || !form.api_key) {
-      $("modelMsg").textContent = "Model Name + API Key ပေးပါ။";
+    // Cloudflare: the key is OPTIONAL — blank means "use the stored
+    // key". Every other provider needs a key.
+    if (!form.display_name || (!form.api_key && provider !== "cloudflare")) {
+      $("modelMsg").textContent = provider === "cloudflare"
+        ? "Model Name ပေးပါ။" : "Model Name + API Key ပေးပါ။";
       return;
     }
     if (provider === "other" && !form.model_id) {
@@ -330,9 +367,11 @@
     const id = btn.getAttribute("data-id");
     const act = btn.getAttribute("data-mact");
     if (act === "del" && !confirm("Model " + btn.getAttribute("data-name") + " ကို အပြီးဖျက်မှာလား?")) return;
-    const path = act === "del" ? "/api/admin/models/delete" : "/api/admin/models/expert";
+    const path = act === "del" ? "/api/admin/models/delete"
+      : act === "toggle" ? "/api/admin/models/enabled" : "/api/admin/models/expert";
     const form = { token, id };
     if (act === "expert") form.is_expert = btn.getAttribute("data-expert");
+    if (act === "toggle") form.enabled = btn.getAttribute("data-enabled");
     const r = await api(path, form);
     if (!r.ok) { $("modelMsg").textContent = r.message || "မရပါ။"; return; }
     $("modelMsg").textContent = "";
