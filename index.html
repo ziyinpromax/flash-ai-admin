@@ -116,6 +116,7 @@
         <input id="modelName" type="text" placeholder="Model Name (ဥပမာ — ChatGPT Pro)" maxlength="100">
         <input id="modelKey" type="password" placeholder="API Key" autocomplete="off">
       </div>
+      <p class="muted small" id="modelKeyNote" hidden>Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်</p>
       <div class="row" style="margin-bottom:8px">
         <select id="modelProvider">
           <option value="chatgpt">ChatGPT</option>
@@ -125,6 +126,7 @@
           <option value="cerebras">Cerebras</option>
           <option value="sambanova">SambaNova</option>
           <option value="nvidia">NVIDIA NIM</option>
+          <option value="cloudflare">Cloudflare AI</option>
           <option value="other">Other</option>
         </select>
         <select id="modelSelect"></select>
@@ -140,8 +142,8 @@
       </div>
       <p class="msg" id="modelMsg"></p>
       <table>
-        <thead><tr><th>Model Name</th><th>Provider</th><th>Version</th><th>Key</th><th>Expert</th><th></th></tr></thead>
-        <tbody id="modelsBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
+        <thead><tr><th>Model Name</th><th>Provider</th><th>Version</th><th>Key</th><th>On/Off</th><th>Expert</th><th></th></tr></thead>
+        <tbody id="modelsBody"><tr><td colspan="7" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
         </section>
