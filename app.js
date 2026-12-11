@@ -116,11 +116,47 @@
       + "<td><button class='ghost' data-tact='save' data-task='" + id + "'>သိမ်းမည်</button></td></tr>"
     ).join("");
   }
+  // ---- Public files on R2 (v1.0.8 Phase C) ----
+  // MediaFire-style: the app uploads a file, R2 serves the public
+  // link, the QR encodes it. Deleting here frees the 10 GB.
+  function formatBytes(n) {
+    if (n == null || n < 0) return "—";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    if (n < 1024 * 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+    return (n / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+  }
+  async function loadFiles() {
+    const r = await api("/api/admin/files", { token }, true);
+    if (!r.ok) {
+      $("filesMsg").textContent = r.message || "ဖိုင်များ ဖွင့်မရပါ။";
+      $("filesBody").innerHTML = '<tr><td colspan="5" class="muted">—</td></tr>';
+      $("filesUsage").textContent = "";
+      return;
+    }
+    $("filesMsg").textContent = "";
+    $("filesUsage").textContent = "သုံးထားသည်: " + formatBytes(r.used || 0)
+      + " / " + formatBytes(r.limit || 0)
+      + " (" + (r.count || 0) + " ဖိုင်)";
+    const body = $("filesBody");
+    if (!r.files.length) {
+      body.innerHTML = '<tr><td colspan="5" class="muted">ဖိုင် မရှိသေးပါ — App ကနေ QR နဲ့ ဖိုင် Share လုပ်ရင် ဒီမှာ ပေါ်လာမယ်။</td></tr>';
+      return;
+    }
+    body.innerHTML = r.files.map((f) =>
+      "<tr><td>" + esc(f.name) + "<br><span class='muted small'>" + esc((f.created_at || "").slice(0, 10)) + "</span></td>"
+      + "<td>" + esc(formatBytes(f.size)) + "</td>"
+      + "<td class='small'>" + esc(f.gmail || "—") + "</td>"
+      + "<td class='small'>" + (f.url ? "<a href='" + esc(f.url) + "' target='_blank' rel='noopener'>link</a>" : "—") + "</td>"
+      + "<td><button class='danger' data-fact='del' data-key='" + esc(f.key) + "' data-name='" + esc(f.name) + "'>ဖျက်မည်</button></td></tr>"
+    ).join("");
+  }
   async function refresh() {
     await loadStats();
     await loadUsers($("search").value.trim());
     await loadModels();
     await loadTaskModels();
+    await loadFiles();
     await loadActivity();
   }
 
@@ -221,6 +257,17 @@
     $("modelMsg").textContent = "";
     await loadModels();
     await loadTaskModels();
+  });
+
+  // ---- Files delete (frees the 10 GB) ----
+  $("filesBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-fact]");
+    if (!btn) return;
+    if (!confirm("ဖိုင် " + btn.getAttribute("data-name") + " ကို အပြီးဖျက်မှာလား? Public link က သုံးမရတော့ပါ။")) return;
+    const r = await api("/api/admin/files/delete", { token, key: btn.getAttribute("data-key") });
+    if (!r.ok) { $("filesMsg").textContent = r.message || "မရပါ။"; return; }
+    $("filesMsg").textContent = "";
+    await loadFiles();
   });
 
   // ---- Task Models save (per task) ----
