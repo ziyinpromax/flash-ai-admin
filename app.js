@@ -303,12 +303,12 @@
       const expert = m.is_expert === 1;
       const on = m.enabled !== 0;
       return "<tr><td>" + esc(m.display_name) + "<br><span class='muted small'>" + esc(m.model_id || "") + "</span></td>"
-        + "<td>" + esc(m.provider) + "</td>"
+        + "<td data-label='Provider'>" + esc(m.provider) + "</td>"
         + "<td>" + esc(m.version || "—") + "</td>"
-        + "<td class='small'>" + esc(m.key_masked || "") + "</td>"
-        + "<td><span class='badge " + (on ? "active" : "blocked") + "'>"
+        + "<td class='small' data-label='Key'>" + esc(m.key_masked || "") + "</td>"
+        + "<td data-label='On/Off'><span class='badge " + (on ? "active" : "blocked") + "'>"
         + (on ? "On ✓" : "Off") + "</span></td>"
-        + "<td><span class='badge " + (expert ? "active" : "blocked") + "'>"
+        + "<td data-label='Expert'><span class='badge " + (expert ? "active" : "blocked") + "'>"
         + (expert ? "Expert ✓" : "—") + "</span></td>"
         + "<td><button class='ghost' data-mact='toggle' data-id='" + m.id + "' data-enabled='" + (on ? "0" : "1") + "'>"
         + (on ? "ပိတ်မည်" : "ဖွင့်မည်") + "</button> "
