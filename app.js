@@ -66,6 +66,40 @@
       esc(a.at || "") + " — " + esc(a.gmail) + " — " + esc(a.action)
     ).join("<br>") || "—";
   }
+  // ---- AI usage stats (v1.0.11 item 7, aggregate only) ----
+  // Per-model call counts + success/fail + recent failures.
+  // NO message content anywhere: the Worker stores only counts,
+  // the account, the model name, the task, the error kind and
+  // latency — so this UI can never show a prompt or a reply.
+  async function loadUsage() {
+    const r = await api("/api/admin/usage", { token }, true);
+    const el = $("usage");
+    if (!r.ok) { el.textContent = "—"; return; }
+    let html = "";
+    const rows = r.usage || [];
+    if (!rows.length) {
+      html = "<p class='muted small'>AI ခေါ်ထားတာ မရှိသေးပါ — Model သုံးပြီးရင် ဒီမှာ ပေါ်လာမယ်။</p>";
+    } else {
+      html = "<div class='tableWrap'><table><thead><tr><th>Model</th><th>အမျိုးအစား</th>"
+        + "<th>စုစုပေါင်း</th><th>အောင်မြင်</th><th>မအောင်မြင်</th></tr></thead><tbody>"
+        + rows.map((u) => "<tr><td>" + esc(u.model) + "</td>"
+          + "<td>" + esc(u.endpoint === "image" ? "ပုံထုတ်" : "စာဖြေ") + "</td>"
+          + "<td>" + (u.total || 0) + "</td>"
+          + "<td>" + (u.ok || 0) + "</td>"
+          + "<td>" + (u.fail || 0) + "</td></tr>").join("")
+        + "</tbody></table></div>";
+    }
+    const fails = r.failures || [];
+    html += "<h4 style='margin:14px 0 6px'>နောက်ဆုံး မအောင်မြင်တာများ</h4>";
+    html += fails.length
+      ? fails.map((f) => esc((f.at || "").slice(0, 19).replace("T", " "))
+          + " — " + esc(f.model) + " — " + esc(f.error_kind || "—")
+          + (f.task ? " (" + esc(f.task) + ")" : "")).join("<br>")
+      : "<p class='muted small'>မအောင်မြင်တာ မရှိပါ။</p>";
+    html += "<p class='muted small'>စာသား အကြောင်းအရာ ဘယ်တော့မှ မှတ်မထားပါ — "
+      + "အရေအတွက် + အမှားအမျိုးအစားသာ။</p>";
+    el.innerHTML = html;
+  }
   // ---- AI Models (v1.0.8 Phase A) ----
   // Keys are never shown in full — the API returns only the masked
   // form (first 4 + last 4). The key field is cleared after saving.
@@ -382,6 +416,7 @@
     await loadModels();
     await loadTaskModels();
     await loadFiles();
+    await loadUsage();
     await loadActivity();
   }
 
