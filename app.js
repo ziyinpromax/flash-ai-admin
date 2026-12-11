@@ -270,6 +270,7 @@
       refreshModelPicker();
       $("modelMsg").textContent = "";
       await loadModels();
+      await loadTaskModels();
     } catch (e) {
       $("modelMsg").textContent = "Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။";
     }
