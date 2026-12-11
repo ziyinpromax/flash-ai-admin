@@ -103,19 +103,30 @@
   //   Use "Other" with endpoint
   //   https://api.mistral.ai/v1/chat/completions if he ever has
   //   a paid key.
-  // - Cloudflare Workers AI (2026-12-12): listed below. NOT
+  // - Cloudflare Workers AI (2026-12-12, verified live that day
+  //   against the Workers AI pricing page
+  //   developers.cloudflare.com/workers-ai/platform/pricing/):
+  //   chat models ONLY, all usable on the Workers Free plan inside
+  //   the shared 10,000 neurons/day free pool (no card; over the
+  //   pool the call fails, it never auto-charges). NOT
   //   OpenAI-compatible — the worker has its own /ai/run/ branch
   //   and the account is fixed by a worker secret, so there is NO
   //   Account ID field here. The key is OPTIONAL for this provider:
   //   blank = use the stored key; a key entered here is used for
-  //   that model only. Free tier: 10,000 neurons/day on the account.
-  //   Muse Ember 1.1 (Meta) is from the user's own dashboard
-  //   screenshot (Text Generation, Reasoning, Multimodal;
-  //   $0.00/1M input tokens). Model IDs verified against the
-  //   Workers AI catalog (developers.cloudflare.com/workers-ai/models/)
-  //   the same day. No model is ever auto-entered — this list only
-  //   fills the picker; a CF model becomes usable only when the
-  //   admin adds it here.
+  //   that model only. EXCLUDED on purpose — the 8 paid-only
+  //   models (Kimi K2.6 / K2.7-code, GLM 5.2 / 5.3 / 5.3-flash,
+  //   DeepSeek V4-flash / V4.1-flash / V4-pro): they 403 on Free.
+  //   REMOVED 2026-12-12: "@cf/meta/muse-ember-1.1" was WRONG —
+  //   Muse Ember 1.1 is an AI Gateway model (meta/muse-ember-1.1,
+  //   $0.07/$0.35 per 1M tokens), NOT a @cf Workers AI model, and
+  //   NOT free on Cloudflare (its free period ends 2026-12-15 on
+  //   Meta's own API only). FIXED the same day: llama-3.1-8b
+  //   "fp8" (planned deprecation 2026-11-20) -> "fp8-fast".
+  //   Image/audio models (FLUX, Whisper, MeloTTS) are free too
+  //   but NOT in this chat picker — they return image/audio, not
+  //   a text reply, so the chat call cannot use them. No model is
+  //   ever auto-entered — this list only fills the picker; a CF
+  //   model becomes usable only when the admin adds it here.
   const PROVIDER_MODELS = {
     chatgpt: ["gpt-4o-mini", "gpt-4o"],
     gemini: ["gemini-3.8-flash", "gemini-3.5-flash-lite",
@@ -139,22 +150,28 @@
       "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "z-ai/glm-5.3-flash", "google/gemma-3-12b-it"],
     cloudflare: [
-      "@cf/meta/muse-ember-1.1",
-      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       "@cf/openai/gpt-oss-120b",
       "@cf/openai/gpt-oss-20b",
-      "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
-      "@cf/qwen/qwen2.5-coder-32b-instruct",
-      "@cf/qwen/qwen3.8-27b",
-      "@cf/qwen/qwen3-30b-a3b-fp8",
-      "@cf/qwen/qwq-32b",
-      "@cf/google/gemma-4-26b-a4b-it",
-      "@cf/mistralai/mistral-small-3.1-24b-instruct",
-      "@cf/meta/llama-3.1-8b-instruct-fp8",
+      "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-70b-instruct-fp8-fast",
+      "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
       "@cf/meta/llama-3.2-1b-instruct",
       "@cf/meta/llama-3.2-3b-instruct",
       "@cf/meta/llama-3.2-11b-vision-instruct",
       "@cf/meta/llama-4-scout-17b-16e-instruct",
+      "@cf/google/gemma-4-26b-a4b-it",
+      "@cf/google/gemma-3-12b-it",
+      "@cf/qwen/qwen3.8-27b",
+      "@cf/qwen/qwen3-30b-a3b-fp8",
+      "@cf/qwen/qwen2.5-coder-32b-instruct",
+      "@cf/qwen/qwq-32b",
+      "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+      "@cf/zai-org/glm-4.7-flash",
+      "@cf/moonshotai/kimi-k2.5",
+      "@cf/nvidia/nemotron-3-120b-a12b",
+      "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
+      "@cf/ibm-granite/granite-4.0-h-micro",
+      "@cf/mistralai/mistral-small-3.1-24b-instruct",
     ],
     other: [],
   };
