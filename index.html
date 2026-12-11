@@ -36,6 +36,15 @@
   .msg { color:var(--red); min-height:18px; font-size:13px; }
   .muted { color:var(--muted); font-size:13px; }
   .small { font-size:12px; }
+  /* Tables are wider than a phone screen (models table has 7 cols) —
+     scroll them inside the card instead of spilling off the page
+     (2026-12-12, admin screenshot: On/Off column cut off at the
+     right edge). Version is always "v1", so hide it on phones. */
+  .tableWrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .tableWrap table { min-width:620px; }
+  @media (max-width:768px) {
+    #modelsTable th:nth-child(3), #modelsTable td:nth-child(3) { display:none; }
+  }
   .layout { display:flex; gap:12px; align-items:flex-start; }
   .sidebar { position:sticky; top:16px; width:200px; flex:none; background:var(--card);
     border:1px solid var(--line); border-radius:14px; padding:8px; }
@@ -100,10 +109,10 @@
       <p class="msg" id="msg"></p>
     </div>
     <div class="card">
-      <table>
+      <div class="tableWrap"><table>
         <thead><tr><th>Gmail</th><th>နာမည် / username</th><th>နိုင်ငံ</th><th>စတင် / နောက်ဆုံး</th><th>အခြေအနေ</th><th></th></tr></thead>
         <tbody id="usersBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
-      </table>
+      </table></div>
     </div>
         </section>
         <section data-section="models" class="active">
@@ -143,10 +152,10 @@
         <button id="modelSaveBtn">Model ထည့်မည်</button>
       </div>
       <p class="msg" id="modelMsg"></p>
-      <table>
+      <div class="tableWrap"><table id="modelsTable">
         <thead><tr><th>Model Name</th><th>Provider</th><th>Version</th><th>Key</th><th>On/Off</th><th>Expert</th><th></th></tr></thead>
         <tbody id="modelsBody"><tr><td colspan="7" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
-      </table>
+      </table></div>
     </div>
         </section>
         <section data-section="task-models">
@@ -157,10 +166,10 @@
         Model မသတ်မှတ်ထားတဲ့ Task က app က ရွေးထားတဲ့ Model ကို သုံးပါတယ်။
         နာမည်ပဲ ပြပါတယ် — key ဘယ်တော့မှ မပါပါ။</p>
       <p class="msg" id="taskMsg"></p>
-      <table>
+      <div class="tableWrap"><table>
         <thead><tr><th>Task</th><th>သုံးမည့် Model</th><th></th></tr></thead>
         <tbody id="taskModelsBody"><tr><td colspan="3" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
-      </table>
+      </table></div>
     </div>
         </section>
         <section data-section="files">
@@ -170,10 +179,10 @@
         လူတိုင်း download လုပ်လို့ရပါတယ်။ R2 free tier: 10 GB သိုလှောင်မှု၊ egress အခမဲ့။
         <span id="filesUsage">—</span></p>
       <p class="msg" id="filesMsg"></p>
-      <table>
+      <div class="tableWrap"><table>
         <thead><tr><th>ဖိုင်</th><th>အရွယ်အစား</th><th>တင်သူ</th><th>Link</th><th></th></tr></thead>
         <tbody id="filesBody"><tr><td colspan="5" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
-      </table>
+      </table></div>
     </div>
         </section>
         <section data-section="activity">
@@ -186,7 +195,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261212d"></script>
-  <script src="app.js?v=20261212d"></script>
+  <script src="config.js?v=20261212e"></script>
+  <script src="app.js?v=20261212e"></script>
 </body>
 </html>
