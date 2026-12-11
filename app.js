@@ -116,12 +116,20 @@
   //   that model only. EXCLUDED on purpose — the 8 paid-only
   //   models (Kimi K2.6 / K2.7-code, GLM 5.2 / 5.3 / 5.3-flash,
   //   DeepSeek V4-flash / V4.1-flash / V4-pro): they 403 on Free.
-  //   REMOVED 2026-12-12: "@cf/meta/muse-ember-1.1" was WRONG —
-  //   Muse Ember 1.1 is an AI Gateway model (meta/muse-ember-1.1,
-  //   $0.07/$0.35 per 1M tokens), NOT a @cf Workers AI model, and
-  //   NOT free on Cloudflare (its free period ends 2026-12-15 on
-  //   Meta's own API only). FIXED the same day: llama-3.1-8b
-  //   "fp8" (planned deprecation 2026-11-20) -> "fp8-fast".
+  //   CORRECTED 2026-12-12 (user's dashboard screenshot):
+  //   Muse Ember 1.1 IS $0.00 on Cloudflare right now — free until
+  //   2026-12-15 11:59pm PT, then $0.07/$0.35 per 1M tokens. The
+  //   earlier removal was still right about the ID: the correct ID
+  //   is "meta/muse-ember-1.1" (NO @cf/ prefix) — the old
+  //   "@cf/meta/muse-ember-1.1" entry was wrong and would never
+  //   call. It is back in the list below with the correct ID.
+  //   UNVERIFIED: its reply shape over the worker's REST path —
+  //   the worker sends {input:[...]} (workersAiUsesInputBody) and
+  //   expects result.response; the admin must test one chat after
+  //   adding it. After Dec 15 it needs paid billing; this account
+  //   has no card, so it will fail — never auto-charge.
+  //   FIXED the same day: llama-3.1-8b "fp8" (planned deprecation
+  //   2026-11-20) -> "fp8-fast".
   //   Image/audio models (FLUX, Whisper, MeloTTS) are free too
   //   but NOT in this chat picker — they return image/audio, not
   //   a text reply, so the chat call cannot use them. No model is
@@ -150,6 +158,7 @@
       "nvidia/nemotron-3.5-super-vl-120b-a12b",
       "z-ai/glm-5.3-flash", "google/gemma-3-12b-it"],
     cloudflare: [
+      "meta/muse-ember-1.1", // Free until 2026-12-15 only — then $0.07/$0.35 per 1M
       "@cf/openai/gpt-oss-120b",
       "@cf/openai/gpt-oss-20b",
       "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
@@ -186,7 +195,7 @@
     cerebras: "အလကား မဟုတ်ဘူး — တစ်ခါသုံး $5 trial credit, ကတ်လိုတယ်, ၃၀ ရက်။ Key လိုတယ်။",
     sambanova: "အလကား (ကတ်မလို) — စာဖြေ။ Key လိုတယ်။",
     nvidia: "အလကား — စာဖြေ + ပုံကြည့်နိုင်တဲ့ model တွေ။ Key လိုတယ်။",
-    cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၂၂ ခု)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
+    cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၂၃ ခု, Muse Ember 1.1 အပါအဝင် — Dec 15 ထိပဲ Free)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
     other: "ကိုယ်ပိုင် endpoint — Model ID + Endpoint URL ကိုယ်တိုင် ရိုက်ရတယ်။ Key လိုတယ်။",
   };
   function refreshModelPicker() {
