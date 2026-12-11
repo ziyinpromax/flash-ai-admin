@@ -47,31 +47,33 @@
     }
     body.innerHTML = r.users.map((u) => {
       const blocked = u.status === "blocked";
-      return "<tr><td>" + esc(u.phone) + "<br><span class='muted small'>" + esc(u.gmail) + "</span></td>"
+      return "<tr><td>" + esc(u.gmail) + "</td>"
         + "<td>" + esc(u.name) + "<br><span class='muted small'>@" + esc(u.username) + "</span></td>"
         + "<td>" + esc(u.country || "—") + "</td>"
         + "<td class='small'>" + esc((u.created_at || "").slice(0, 10)) + "<br>"
         + "<span class='muted'>" + esc((u.last_active || "").slice(0, 10) || "—") + "</span></td>"
         + "<td><span class='badge " + (blocked ? "blocked" : "active") + "'>"
         + (blocked ? "ပိတ်ထားသည်" : "ဖွင့်ထားသည်") + "</span></td>"
-        + "<td><button class='ghost' data-act='toggle' data-phone='" + esc(u.phone) + "'>"
+        + "<td><button class='ghost' data-act='toggle' data-gmail='" + esc(u.gmail) + "'>"
         + (blocked ? "ဖွင့်မည်" : "ပိတ်မည်") + "</button> "
-        + "<button class='danger' data-act='del' data-phone='" + esc(u.phone) + "'>ဖျက်မည်</button></td></tr>";
+        + "<button class='danger' data-act='del' data-gmail='" + esc(u.gmail) + "'>ဖျက်မည်</button></td></tr>";
     }).join("");
   }
   async function loadActivity() {
     const r = await api("/api/admin/activity", { token }, true);
     if (!r.ok) { $("activity").textContent = "—"; return; }
     $("activity").innerHTML = r.activity.slice(0, 20).map((a) =>
-      esc(a.at || "") + " — " + esc(a.phone) + " — " + esc(a.action)
+      esc(a.at || "") + " — " + esc(a.gmail) + " — " + esc(a.action)
     ).join("<br>") || "—";
   }
   // ---- AI Models (v1.0.8 Phase A) ----
   // Keys are never shown in full — the API returns only the masked
   // form (first 4 + last 4). The key field is cleared after saving.
+  let cachedModels = [];
   async function loadModels() {
     const r = await api("/api/admin/models", { token }, true);
     if (!r.ok) { $("modelMsg").textContent = r.message || "Models ဖွင့်မရပါ။"; return; }
+    cachedModels = r.models || [];
     const body = $("modelsBody");
     if (!r.models.length) {
       body.innerHTML = '<tr><td colspan="6" class="muted">Model မရှိသေးပါ — အထက်က form မှာ ထည့်ပါ။</td></tr>';
@@ -90,10 +92,35 @@
         + "<button class='danger' data-mact='del' data-id='" + m.id + "' data-name='" + esc(m.display_name) + "'>ဖျက်မည်</button></td></tr>";
     }).join("");
   }
+  // ---- Task Models (v1.0.8 Phase B) ----
+  // One chat for all tasks; each task uses its assigned model.
+  // Display names only, never keys or provider model ids.
+  const TASKS = [
+    ["code", "Code Writer"],
+    ["qa", "Q&A အမေးအဖြေ"],
+    ["website", "Website"],
+    ["apk", "APK / Web App Builder"],
+    ["workflow", "Workflow"],
+    ["phone", "My Phone Control"],
+  ];
+  async function loadTaskModels() {
+    const r = await api("/api/admin/task-assignments", { token }, true);
+    if (!r.ok) { $("taskMsg").textContent = r.message || "Task Models ဖွင့်မရပါ။"; return; }
+    const assignments = r.assignments || {};
+    const options = (selected) => "<option value=''>— none —</option>" + cachedModels.map((m) =>
+      "<option value='" + esc(m.display_name) + "'" + (m.display_name === selected ? " selected" : "") + ">"
+      + esc(m.display_name) + "</option>").join("");
+    $("taskModelsBody").innerHTML = TASKS.map(([id, label]) =>
+      "<tr><td>" + esc(label) + "<br><span class='muted small'>" + esc(id) + "</span></td>"
+      + "<td><select data-task='" + id + "' style='width:100%'>" + options(assignments[id] || "") + "</select></td>"
+      + "<td><button class='ghost' data-tact='save' data-task='" + id + "'>သိမ်းမည်</button></td></tr>"
+    ).join("");
+  }
   async function refresh() {
     await loadStats();
     await loadUsers($("search").value.trim());
     await loadModels();
+    await loadTaskModels();
     await loadActivity();
   }
 
@@ -129,11 +156,11 @@
   $("usersBody").addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-act]");
     if (!btn) return;
-    const phone = btn.getAttribute("data-phone");
+    const gmail = btn.getAttribute("data-gmail");
     const act = btn.getAttribute("data-act");
-    if (act === "del" && !confirm("အကောင့် " + phone + " ကို အပြီးဖျက်မှာလား?")) return;
+    if (act === "del" && !confirm("အကောင့် " + gmail + " ကို အပြီးဖျက်မှာလား?")) return;
     const path = act === "del" ? "/api/admin/delete" : "/api/admin/block";
-    const form = { token, phone };
+    const form = { token, gmail };
     if (act === "toggle") {
       const nowBlocked = btn.textContent.includes("ဖွင့်မည်");
       form.blocked = nowBlocked ? "0" : "1";
@@ -193,6 +220,25 @@
     if (!r.ok) { $("modelMsg").textContent = r.message || "မရပါ။"; return; }
     $("modelMsg").textContent = "";
     await loadModels();
+    await loadTaskModels();
+  });
+
+  // ---- Task Models save (per task) ----
+  $("taskModelsBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-tact]");
+    if (!btn) return;
+    const task = btn.getAttribute("data-task");
+    const sel = document.querySelector("select[data-task='" + task + "']");
+    const name = sel ? sel.value : "";
+    $("taskMsg").textContent = "သိမ်းနေသည်…";
+    try {
+      const r = await api("/api/admin/task-assignments", { token, task, model_display_name: name });
+      if (!r.ok) { $("taskMsg").textContent = r.message || "မရပါ။"; return; }
+      $("taskMsg").textContent = "";
+      await loadTaskModels();
+    } catch (err) {
+      $("taskMsg").textContent = "Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။";
+    }
   });
 
   // v1.0.4 — backend not configured: the Worker URL is still the
