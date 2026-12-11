@@ -175,6 +175,20 @@
     ],
     other: [],
   };
+  // What each provider can do — shown under the Provider picker
+  // (2026-12-12, admin asked for it). One short Burmese line each:
+  // free / paid, what it can do (chat / vision / image), key needed.
+  const PROVIDER_INFO = {
+    chatgpt: "ပိုက်ဆံပေးရတယ် — စာဖြေ + ပုံကြည့်နိုင်တယ် (gpt-4o-mini / gpt-4o)။ Key လိုတယ်။",
+    gemini: "အလကား (Google AI Studio, ကတ်မလို) — စာဖြေ + ပုံကြည့်နိုင်တယ် + ပုံထုတ်နိုင်တယ်။ Key လိုတယ်။",
+    groq: "အလကား (ကတ်မလို) — အမြန်ဆုံး။ စာဖြေ + Code။ Key လိုတယ်။",
+    openrouter: "အလကား :free model တွေ — key တစ်ခုတည်းနဲ့ model အများ သုံးလို့ရတယ်။ Key လိုတယ်။",
+    cerebras: "အလကား မဟုတ်ဘူး — တစ်ခါသုံး $5 trial credit, ကတ်လိုတယ်, ၃၀ ရက်။ Key လိုတယ်။",
+    sambanova: "အလကား (ကတ်မလို) — စာဖြေ။ Key လိုတယ်။",
+    nvidia: "အလကား — စာဖြေ + ပုံကြည့်နိုင်တဲ့ model တွေ။ Key လိုတယ်။",
+    cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၂၂ ခု)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
+    other: "ကိုယ်ပိုင် endpoint — Model ID + Endpoint URL ကိုယ်တိုင် ရိုက်ရတယ်။ Key လိုတယ်။",
+  };
   function refreshModelPicker() {
     const provider = $("modelProvider").value;
     const list = PROVIDER_MODELS[provider] || [];
@@ -187,6 +201,7 @@
         "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
     }
     $("modelKeyNote").hidden = provider !== "cloudflare";
+    $("providerInfo").textContent = PROVIDER_INFO[provider] || "";
   }
   let cachedModels = [];
   async function loadModels() {
