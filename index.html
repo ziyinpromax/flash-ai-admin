@@ -15,13 +15,13 @@
   .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
   .card { background:var(--card); border:1px solid var(--line);
     border-radius:14px; padding:14px; margin-bottom:12px; }
-  input, button { font-size:15px; padding:10px 12px; border-radius:10px;
+  input, select, button { font-size:15px; padding:10px 12px; border-radius:10px;
     border:1px solid var(--line); background:#120A2B; color:var(--text); }
   button { background:var(--accent); border:0; cursor:pointer; font-weight:700; }
   button.ghost { background:transparent; border:1px solid var(--line); }
   button.danger { background:#7F1D1D; }
   .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  .row input { flex:1; min-width:160px; }
+  .row input, .row select { flex:1; min-width:160px; }
   .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
   .stat b { display:block; font-size:24px; color:var(--gold); }
   .stat span { color:var(--muted); font-size:12px; }
@@ -75,6 +75,38 @@
       <table>
         <thead><tr><th>ဖုန်း</th><th>နာမည် / username</th><th>နိုင်ငံ</th><th>စတင် / နောက်ဆုံး</th><th>အခြေအနေ</th><th></th></tr></thead>
         <tbody id="usersBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">AI Models — Admin သာ ထည့်ရန်</h3>
+      <p class="muted small" style="margin:0 0 10px">Model Name + Key ကို ဒီမှာ ထည့်ပါ —
+        key ကို server (D1) မှာသာ သိမ်းထားပါတယ်၊ app ကို ဘယ်တော့မှ မပို့ပါ။
+        App မှာ ဒီ Name တွေပဲ ပေါ်ပါတယ်။</p>
+      <div class="row" style="margin-bottom:8px">
+        <input id="modelName" type="text" placeholder="Model Name (ဥပမာ — ChatGPT Pro)" maxlength="100">
+        <input id="modelKey" type="password" placeholder="API Key" autocomplete="off">
+      </div>
+      <div class="row" style="margin-bottom:8px">
+        <select id="modelProvider">
+          <option value="chatgpt">ChatGPT</option>
+          <option value="gemini">Gemini</option>
+          <option value="groq">Groq</option>
+          <option value="other">Other</option>
+        </select>
+        <input id="modelId" type="text" placeholder="Model ID (ဥပမာ — gpt-4o-mini)" maxlength="200">
+        <input id="modelVersion" type="text" placeholder="Version (ဥပမာ — v1)" maxlength="100">
+      </div>
+      <div class="row" style="margin-bottom:8px" id="modelEndpointRow" hidden>
+        <input id="modelEndpoint" type="url" placeholder="Endpoint URL (https://…/chat/completions)">
+      </div>
+      <div class="row">
+        <label class="muted small"><input id="modelExpert" type="checkbox" style="flex:none; min-width:0; padding:0"> Workflow Expert အဖြစ် သတ်မှတ်မည်</label>
+        <button id="modelSaveBtn">Model ထည့်မည်</button>
+      </div>
+      <p class="msg" id="modelMsg"></p>
+      <table>
+        <thead><tr><th>Model Name</th><th>Provider</th><th>Version</th><th>Key</th><th>Expert</th><th></th></tr></thead>
+        <tbody id="modelsBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
     <div class="card">
