@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flâsh Ai — Admin</title>
+<style>
+  :root { --bg:#0B0620; --card:#1A1033; --line:#2E1F5C; --text:#F3EFFF;
+    --muted:#B9A8E8; --accent:#7C3AED; --magenta:#D946EF; --cyan:#22D3EE;
+    --gold:#F5C542; --red:#F87171; --green:#34D399; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui, sans-serif; padding:16px; }
+  h1 { font-size:20px; margin:4px 0 2px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
+  .card { background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:14px; margin-bottom:12px; }
+  input, button { font-size:15px; padding:10px 12px; border-radius:10px;
+    border:1px solid var(--line); background:#120A2B; color:var(--text); }
+  button { background:var(--accent); border:0; cursor:pointer; font-weight:700; }
+  button.ghost { background:transparent; border:1px solid var(--line); }
+  button.danger { background:#7F1D1D; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .row input { flex:1; min-width:160px; }
+  .stats { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; }
+  .stat b { display:block; font-size:24px; color:var(--gold); }
+  .stat span { color:var(--muted); font-size:12px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line);
+    vertical-align:top; }
+  th { color:var(--muted); font-weight:600; }
+  .badge { display:inline-block; padding:2px 8px; border-radius:99px;
+    font-size:11px; font-weight:700; }
+  .badge.active { background:#064E3B; color:var(--green); }
+  .badge.blocked { background:#7F1D1D; color:var(--red); }
+  .msg { color:var(--red); min-height:18px; font-size:13px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .small { font-size:12px; }
+  @media (max-width:640px) { .stats { grid-template-columns:1fr 1fr 1fr; } }
+</style>
+</head>
+<body>
+  <h1>🤖 Flâsh Ai — Admin</h1>
+  <p class="sub">အသုံးပြုသူ စီမံခန့်ခွဲမှု — Mr Wai Lin Yan သာ သုံးရန်</p>
+
+  <div class="card" id="emailNoteCard" hidden>
+    <span class="muted" id="emailNote"></span>
+  </div>
+
+  <div class="card" id="loginCard">
+    <div class="row">
+      <input id="adminPw" type="password" placeholder="Admin password" autocomplete="current-password">
+      <button id="loginBtn">ဝင်မည်</button>
+    </div>
+    <p class="msg" id="loginMsg"></p>
+    <p class="muted small">Password ကို Worker secret မှာသာ သိမ်းထားပါတယ် —
+      ဒီ site မှာ password မရှိပါ။</p>
+  </div>
+
+  <div id="panel" hidden>
+    <div class="card stats">
+      <div class="stat"><b id="stTotal">–</b><span>အသုံးပြုသူ စုစုပေါင်း</span></div>
+      <div class="stat"><b id="stToday">–</b><span>ယနေ့ အသစ်</span></div>
+      <div class="stat"><b id="stBlocked">–</b><span>ပိတ်ထားသူ</span></div>
+    </div>
+    <div class="card">
+      <div class="row">
+        <input id="search" type="search" placeholder="ဖုန်း / နာမည် / username ရှာမည်">
+        <button id="searchBtn">ရှာမည်</button>
+        <button class="ghost" id="logoutBtn">ထွက်မည်</button>
+      </div>
+      <p class="msg" id="msg"></p>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>ဖုန်း</th><th>နာမည် / username</th><th>နိုင်ငံ</th><th>စတင် / နောက်ဆုံး</th><th>အခြေအနေ</th><th></th></tr></thead>
+        <tbody id="usersBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">နောက်ဆုံး လုပ်ဆောင်မှု</h3>
+      <div id="activity" class="muted small">—</div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
