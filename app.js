@@ -66,9 +66,34 @@
       esc(a.at || "") + " — " + esc(a.phone) + " — " + esc(a.action)
     ).join("<br>") || "—";
   }
+  // ---- AI Models (v1.0.8 Phase A) ----
+  // Keys are never shown in full — the API returns only the masked
+  // form (first 4 + last 4). The key field is cleared after saving.
+  async function loadModels() {
+    const r = await api("/api/admin/models", { token }, true);
+    if (!r.ok) { $("modelMsg").textContent = r.message || "Models ဖွင့်မရပါ။"; return; }
+    const body = $("modelsBody");
+    if (!r.models.length) {
+      body.innerHTML = '<tr><td colspan="6" class="muted">Model မရှိသေးပါ — အထက်က form မှာ ထည့်ပါ။</td></tr>';
+      return;
+    }
+    body.innerHTML = r.models.map((m) => {
+      const expert = m.is_expert === 1;
+      return "<tr><td>" + esc(m.display_name) + "<br><span class='muted small'>" + esc(m.model_id || "") + "</span></td>"
+        + "<td>" + esc(m.provider) + "</td>"
+        + "<td>" + esc(m.version || "—") + "</td>"
+        + "<td class='small'>" + esc(m.key_masked || "") + "</td>"
+        + "<td><span class='badge " + (expert ? "active" : "blocked") + "'>"
+        + (expert ? "Expert ✓" : "—") + "</span></td>"
+        + "<td><button class='ghost' data-mact='expert' data-id='" + m.id + "' data-expert='" + (expert ? "0" : "1") + "'>"
+        + (expert ? "Expert ဖြုတ်မည်" : "Expert လုပ်မည်") + "</button> "
+        + "<button class='danger' data-mact='del' data-id='" + m.id + "' data-name='" + esc(m.display_name) + "'>ဖျက်မည်</button></td></tr>";
+    }).join("");
+  }
   async function refresh() {
     await loadStats();
     await loadUsers($("search").value.trim());
+    await loadModels();
     await loadActivity();
   }
 
@@ -117,6 +142,57 @@
     if (!r.ok) { $("msg").textContent = r.message || "မရပါ။"; return; }
     $("msg").textContent = "";
     await refresh();
+  });
+
+  // ---- Models form + list (v1.0.8 Phase A) ----
+  $("modelProvider").addEventListener("change", () => {
+    $("modelEndpointRow").hidden = $("modelProvider").value !== "other";
+  });
+  $("modelSaveBtn").addEventListener("click", async () => {
+    const form = {
+      token,
+      display_name: $("modelName").value.trim(),
+      api_key: $("modelKey").value.trim(),
+      provider: $("modelProvider").value,
+      model_id: $("modelId").value.trim(),
+      version: $("modelVersion").value.trim(),
+      endpoint_url: $("modelEndpoint").value.trim(),
+      is_expert: $("modelExpert").checked ? "1" : "0",
+    };
+    if (!form.display_name || !form.api_key || !form.model_id) {
+      $("modelMsg").textContent = "Model Name + API Key + Model ID သုံးခုလုံး ပေးပါ။";
+      return;
+    }
+    $("modelMsg").textContent = "ထည့်နေသည်…";
+    try {
+      const r = await api("/api/admin/models", form);
+      if (!r.ok) { $("modelMsg").textContent = r.message || "မရပါ။"; return; }
+      // Key is never shown again in full — clear the field at once.
+      $("modelName").value = "";
+      $("modelKey").value = "";
+      $("modelId").value = "";
+      $("modelVersion").value = "";
+      $("modelEndpoint").value = "";
+      $("modelExpert").checked = false;
+      $("modelMsg").textContent = "";
+      await loadModels();
+    } catch (e) {
+      $("modelMsg").textContent = "Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။";
+    }
+  });
+  $("modelsBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-mact]");
+    if (!btn) return;
+    const id = btn.getAttribute("data-id");
+    const act = btn.getAttribute("data-mact");
+    if (act === "del" && !confirm("Model " + btn.getAttribute("data-name") + " ကို အပြီးဖျက်မှာလား?")) return;
+    const path = act === "del" ? "/api/admin/models/delete" : "/api/admin/models/expert";
+    const form = { token, id };
+    if (act === "expert") form.is_expert = btn.getAttribute("data-expert");
+    const r = await api(path, form);
+    if (!r.ok) { $("modelMsg").textContent = r.message || "မရပါ။"; return; }
+    $("modelMsg").textContent = "";
+    await loadModels();
   });
 
   // v1.0.4 — backend not configured: the Worker URL is still the
