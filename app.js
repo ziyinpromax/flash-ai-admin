@@ -198,6 +198,76 @@
     cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၂၃ ခု, Muse Ember 1.1 အပါအဝင် — Dec 15 ထိပဲ Free)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
     other: "ကိုယ်ပိုင် endpoint — Model ID + Endpoint URL ကိုယ်တိုင် ရိုက်ရတယ်။ Key လိုတယ်။",
   };
+  // What EACH model can do — shown in the picker itself (the ID
+  // plus a short Burmese line) and again under the picker for the
+  // selected model (2026-12-12, admin asked: picking a model showed
+  // only its raw ID, never what it can do). One line per model ID
+  // in PROVIDER_MODELS; "vision" is claimed only where the worker
+  // actually uses it (modelSupportsVision) — e.g. CF Gemma 4 is a
+  // multimodal model, but the worker treats it as text-only, so its
+  // line says text only. Unsure models get a plain "စာဖြေ" line
+  // rather than an invented capability.
+  const MODEL_INFO = {
+    "gpt-4o-mini": "စာဖြေ + ပုံကြည့်နိုင်တယ် — ဈေးအသက်သာဆုံး (ပိုက်ဆံပေးရတယ်)",
+    "gpt-4o": "စာဖြေ + ပုံကြည့်နိုင်တယ် — အကောင်းဆုံး (ပိုက်ဆံပေးရတယ်)",
+    "gemini-3.8-flash": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်တယ်",
+    "gemini-3.5-flash-lite": "စာဖြေ — ပေါ့ပါး + မြန်တယ်",
+    "gemini-3.1-flash-lite": "စာဖြေ — ပေါ့ပါး + မြန်တယ်",
+    "gemini-flash-latest": "စာဖြေ + ပုံကြည့်နိုင်တယ် — နောက်ဆုံး Flash",
+    "gemma-4-31b-it": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း",
+    "gemma-4-26b-a4b-it": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း",
+    "openai/gpt-oss-120b": "စာဖြေ + Code — အကြီးဆုံး, အကောင်းဆုံး",
+    "openai/gpt-oss-20b": "စာဖြေ + Code — သေး + မြန်တယ်",
+    "qwen/qwen3.8-27b": "စာဖြေ + ပုံကြည့်နိုင်တယ် + Code",
+    "meta/muse-ember-1.1:free": "စာဖြေ + ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — အလကား",
+    "~recursive/flint-latest:free": "စာဖြေ — အလကား",
+    "recursive/flint-v1.1:free": "စာဖြေ — အလကား",
+    "scaledown/toolcall:free": "စာဖြေ + Tool သုံးနိုင်တယ် — အလကား",
+    "liquid/lfm-3-1.7b:free": "စာဖြေ — အသေးဆုံး + မြန်ဆုံး, အလကား",
+    "nvidia/nemotron-3.5-super-vl:free": "စာဖြေ + ပုံကြည့်နိုင်တယ် — အလကား",
+    "nvidia/nemotron-3.5-lightning:free": "စာဖြေ — မြန်တယ်, အလကား",
+    "nvidia/nemotron-3-ultra-550b-a55b:free": "စာဖြေ — အကြီးဆုံး, အလကား",
+    "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free": "စာဖြေ + ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — အလကား",
+    "google/gemma-4-26b-a4b-it:free": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း, အလကား",
+    "google/gemma-4-31b-it:free": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း, အလကား",
+    "gpt-oss-120b": "စာဖြေ + Code — အကြီးဆုံး",
+    "qwen-3.8-27b": "စာဖြေ + ပုံကြည့်နိုင်တယ် + Code",
+    "GLM-5.3": "စာဖြေ + Code — အကောင်းဆုံး",
+    "MiniMax-M3.1-Flash": "စာဖြေ — မြန်တယ်",
+    "gemma-4-31B-it": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း",
+    "nvidia/nemotron-3.5-lightning-30b-a3b": "စာဖြေ — မြန်တယ်",
+    "nvidia/nemotron-3.5-super-vl-120b-a12b": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
+    "z-ai/glm-5.3-flash": "စာဖြေ + Code — မြန်တယ်",
+    "google/gemma-3-12b-it": "စာဖြေ + ပုံကြည့်နိုင်တယ် — မြန်မာစာ ကောင်း",
+    "meta/muse-ember-1.1": "စာဖြေ + ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — Dec 15 ထိပဲ Free",
+    "@cf/openai/gpt-oss-120b": "စာဖြေ + Code — အကြီးဆုံး",
+    "@cf/openai/gpt-oss-20b": "စာဖြေ + Code — သေး + မြန်တယ်",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast": "စာဖြေ — အကောင်းဆုံး, မြန်တယ်",
+    "@cf/meta/llama-3.1-70b-instruct-fp8-fast": "စာဖြေ — ကောင်း, မြန်တယ်",
+    "@cf/meta/llama-3.1-8b-instruct-fp8-fast": "စာဖြေ — မြန်ဆုံး, ပေါ့ပါးတယ်",
+    "@cf/meta/llama-3.2-1b-instruct": "စာဖြေ — အသေးဆုံး, အမြန်ဆုံး",
+    "@cf/meta/llama-3.2-3b-instruct": "စာဖြေ — သေး + မြန်တယ်",
+    "@cf/meta/llama-3.2-11b-vision-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
+    "@cf/meta/llama-4-scout-17b-16e-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ် — စာရှည်ကြီး ဖတ်နိုင်တယ်",
+    "@cf/google/gemma-4-26b-a4b-it": "စာဖြေ — မြန်မာစာ ကောင်း",
+    "@cf/google/gemma-3-12b-it": "စာဖြေ — မြန်မာစာ ကောင်း, မြန်တယ်",
+    "@cf/qwen/qwen3.8-27b": "စာဖြေ + ပုံကြည့်နိုင်တယ် + Code",
+    "@cf/qwen/qwen3-30b-a3b-fp8": "စာဖြေ + ကျိုးကြောင်းဆင်ခြင်နိုင်တယ်",
+    "@cf/qwen/qwen2.5-coder-32b-instruct": "Code အကောင်းဆုံး",
+    "@cf/qwen/qwq-32b": "ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — သင်္ချာ/တွေးခေါ်မှု ကောင်း",
+    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b": "ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — သင်္ချာ/တွေးခေါ်မှု ကောင်း",
+    "@cf/zai-org/glm-4.7-flash": "စာဖြေ + Code — မြန်တယ်",
+    "@cf/moonshotai/kimi-k2.5": "စာဖြေ + Code — စာရှည် ဖတ်နိုင်တယ်",
+    "@cf/nvidia/nemotron-3-120b-a12b": "စာဖြေ — အကြီးကြီး",
+    "@cf/aisingapore/gemma-sea-lion-v4-27b-it": "စာဖြေ — မြန်မာ/အရှေ့တောင်အာရှ စာ ကောင်း",
+    "@cf/ibm-granite/granite-4.0-h-micro": "စာဖြေ — သေး + မြန်တယ်",
+    "@cf/mistralai/mistral-small-3.1-24b-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
+  };
+  function updateModelInfo() {
+    const sel = $("modelSelect");
+    $("modelInfo").textContent = (sel && !sel.hidden)
+      ? (MODEL_INFO[sel.value] || "") : "";
+  }
   function refreshModelPicker() {
     const provider = $("modelProvider").value;
     const list = PROVIDER_MODELS[provider] || [];
@@ -206,8 +276,15 @@
     $("modelId").hidden = !isOther;
     $("modelEndpointRow").hidden = !isOther;
     if (!isOther) {
-      $("modelSelect").innerHTML = list.map((m) =>
-        "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
+      // Option text = ID + what it can do; value stays the raw ID.
+      $("modelSelect").innerHTML = list.map((m) => {
+        const info = MODEL_INFO[m];
+        const label = info ? m + " — " + info : m;
+        return "<option value='" + esc(m) + "'>" + esc(label) + "</option>";
+      }).join("");
+      updateModelInfo();
+    } else {
+      $("modelInfo").textContent = "";
     }
     $("modelKeyNote").hidden = provider !== "cloudflare";
     $("providerInfo").textContent = PROVIDER_INFO[provider] || "";
@@ -357,6 +434,7 @@
 
   // ---- Models form + list (v1.0.8 Phase A) ----
   $("modelProvider").addEventListener("change", refreshModelPicker);
+  $("modelSelect").addEventListener("change", updateModelInfo);
   $("modelSaveBtn").addEventListener("click", async () => {
     const provider = $("modelProvider").value;
     const model_id = provider === "other"
