@@ -69,6 +69,30 @@
   // ---- AI Models (v1.0.8 Phase A) ----
   // Keys are never shown in full — the API returns only the masked
   // form (first 4 + last 4). The key field is cleared after saving.
+  //
+  // Model picker: the admin NEVER types a Model ID. Each provider
+  // shows the models the backend already works with (Worker
+  // providerChatUrl + Providers.java defaults + Groq free-tier
+  // models). Only "Other" keeps a free-text Model ID + Endpoint URL.
+  const PROVIDER_MODELS = {
+    chatgpt: ["gpt-4o-mini", "gpt-4o"],
+    gemini: ["gemini-2.5-flash", "gemini-2.0-flash"],
+    groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b",
+      "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+    other: [],
+  };
+  function refreshModelPicker() {
+    const provider = $("modelProvider").value;
+    const list = PROVIDER_MODELS[provider] || [];
+    const isOther = provider === "other";
+    $("modelSelect").hidden = isOther;
+    $("modelId").hidden = !isOther;
+    $("modelEndpointRow").hidden = !isOther;
+    if (!isOther) {
+      $("modelSelect").innerHTML = list.map((m) =>
+        "<option value='" + esc(m) + "'>" + esc(m) + "</option>").join("");
+    }
+  }
   let cachedModels = [];
   async function loadModels() {
     const r = await api("/api/admin/models", { token }, true);
@@ -208,22 +232,28 @@
   });
 
   // ---- Models form + list (v1.0.8 Phase A) ----
-  $("modelProvider").addEventListener("change", () => {
-    $("modelEndpointRow").hidden = $("modelProvider").value !== "other";
-  });
+  $("modelProvider").addEventListener("change", refreshModelPicker);
   $("modelSaveBtn").addEventListener("click", async () => {
+    const provider = $("modelProvider").value;
+    const model_id = provider === "other"
+      ? $("modelId").value.trim()
+      : $("modelSelect").value;
     const form = {
       token,
       display_name: $("modelName").value.trim(),
       api_key: $("modelKey").value.trim(),
-      provider: $("modelProvider").value,
-      model_id: $("modelId").value.trim(),
-      version: $("modelVersion").value.trim(),
+      provider,
+      model_id,
+      version: $("modelVersion").value.trim() || "v1",
       endpoint_url: $("modelEndpoint").value.trim(),
       is_expert: $("modelExpert").checked ? "1" : "0",
     };
-    if (!form.display_name || !form.api_key || !form.model_id) {
-      $("modelMsg").textContent = "Model Name + API Key + Model ID သုံးခုလုံး ပေးပါ။";
+    if (!form.display_name || !form.api_key) {
+      $("modelMsg").textContent = "Model Name + API Key ပေးပါ။";
+      return;
+    }
+    if (provider === "other" && !form.model_id) {
+      $("modelMsg").textContent = "Other provider အတွက် Model ID ပေးပါ။";
       return;
     }
     $("modelMsg").textContent = "ထည့်နေသည်…";
@@ -234,9 +264,10 @@
       $("modelName").value = "";
       $("modelKey").value = "";
       $("modelId").value = "";
-      $("modelVersion").value = "";
+      $("modelVersion").value = "v1";
       $("modelEndpoint").value = "";
       $("modelExpert").checked = false;
+      refreshModelPicker();
       $("modelMsg").textContent = "";
       await loadModels();
     } catch (e) {
@@ -315,5 +346,25 @@
     $("emailNoteCard").hidden = false;
   }
 
+  // ---- Sidebar navigation: one section at a time ----
+  // Each section has its own place; clicking a sidebar item shows
+  // that section and hides the rest. On small screens the sidebar
+  // slides in over the page (☰ Menu toggles it).
+  function showSection(name) {
+    document.querySelectorAll("section[data-section]").forEach((s) => {
+      s.classList.toggle("active", s.getAttribute("data-section") === name);
+    });
+    document.querySelectorAll("#sidebar button[data-section]").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-section") === name);
+    });
+    $("sidebar").classList.remove("open");
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("#sidebar button[data-section]").forEach((b) => {
+    b.addEventListener("click", () => showSection(b.getAttribute("data-section")));
+  });
+  $("menuBtn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+
+  refreshModelPicker();
   if (token) { showPanel(true); refresh(); }
 })();
