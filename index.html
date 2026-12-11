@@ -65,7 +65,7 @@
     </div>
     <div class="card">
       <div class="row">
-        <input id="search" type="search" placeholder="ဖုန်း / နာမည် / username ရှာမည်">
+        <input id="search" type="search" placeholder="Gmail / နာမည် / username ရှာမည်">
         <button id="searchBtn">ရှာမည်</button>
         <button class="ghost" id="logoutBtn">ထွက်မည်</button>
       </div>
@@ -73,7 +73,7 @@
     </div>
     <div class="card">
       <table>
-        <thead><tr><th>ဖုန်း</th><th>နာမည် / username</th><th>နိုင်ငံ</th><th>စတင် / နောက်ဆုံး</th><th>အခြေအနေ</th><th></th></tr></thead>
+        <thead><tr><th>Gmail</th><th>နာမည် / username</th><th>နိုင်ငံ</th><th>စတင် / နောက်ဆုံး</th><th>အခြေအနေ</th><th></th></tr></thead>
         <tbody id="usersBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
@@ -107,6 +107,18 @@
       <table>
         <thead><tr><th>Model Name</th><th>Provider</th><th>Version</th><th>Key</th><th>Expert</th><th></th></tr></thead>
         <tbody id="modelsBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Task Models — Task တစ်ခုချင်းစီအတွက် Model သတ်မှတ်ရန်</h3>
+      <p class="muted small" style="margin:0 0 10px">Chat တစ်ခုတည်းမှာ Task အားလုံး မေးလို့ရပါတယ် —
+        Task တစ်ခုချင်းစီက သူ့အတွက် အကောင်းဆုံး Model ကို သုံးပါတယ်။
+        Model မသတ်မှတ်ထားတဲ့ Task က app က ရွေးထားတဲ့ Model ကို သုံးပါတယ်။
+        နာမည်ပဲ ပြပါတယ် — key ဘယ်တော့မှ မပါပါ။</p>
+      <p class="msg" id="taskMsg"></p>
+      <table>
+        <thead><tr><th>Task</th><th>သုံးမည့် Model</th><th></th></tr></thead>
+        <tbody id="taskModelsBody"><tr><td colspan="3" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
     <div class="card">
