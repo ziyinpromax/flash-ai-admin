@@ -36,6 +36,23 @@
   .msg { color:var(--red); min-height:18px; font-size:13px; }
   .muted { color:var(--muted); font-size:13px; }
   .small { font-size:12px; }
+  .layout { display:flex; gap:12px; align-items:flex-start; }
+  .sidebar { position:sticky; top:16px; width:200px; flex:none; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:8px; }
+  .sidebar button { display:block; width:100%; text-align:left; background:transparent;
+    border:0; color:var(--text); padding:10px 12px; margin-bottom:4px; }
+  .sidebar button.active { background:var(--accent); }
+  .main { flex:1; min-width:0; }
+  #menuBtn { display:none; margin-bottom:12px; }
+  section[data-section] { display:none; }
+  section[data-section].active { display:block; }
+  @media (max-width:768px) {
+    .layout { display:block; }
+    #menuBtn { display:inline-block; }
+    .sidebar { position:fixed; left:0; top:0; bottom:0; width:230px; z-index:50;
+      border-radius:0; transform:translateX(-105%); transition:transform .2s; overflow-y:auto; }
+    .sidebar.open { transform:none; }
+  }
   @media (max-width:640px) { .stats { grid-template-columns:1fr 1fr 1fr; } }
 </style>
 </head>
@@ -58,6 +75,17 @@
   </div>
 
   <div id="panel" hidden>
+    <div class="layout">
+      <nav class="sidebar" id="sidebar">
+        <button data-section="users">အသုံးပြုသူ</button>
+        <button data-section="models" class="active">AI Models</button>
+        <button data-section="task-models">Task Models</button>
+        <button data-section="files">ဖိုင်များ</button>
+        <button data-section="activity">လုပ်ဆောင်မှု</button>
+      </nav>
+      <div class="main">
+        <button id="menuBtn" class="ghost">☰ Menu</button>
+        <section data-section="users">
     <div class="card stats">
       <div class="stat"><b id="stTotal">–</b><span>အသုံးပြုသူ စုစုပေါင်း</span></div>
       <div class="stat"><b id="stToday">–</b><span>ယနေ့ အသစ်</span></div>
@@ -77,11 +105,13 @@
         <tbody id="usersBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
+        </section>
+        <section data-section="models" class="active">
     <div class="card">
       <h3 style="margin:0 0 8px">AI Models — Admin သာ ထည့်ရန်</h3>
-      <p class="muted small" style="margin:0 0 10px">Model Name + Key ကို ဒီမှာ ထည့်ပါ —
-        key ကို server (D1) မှာသာ သိမ်းထားပါတယ်၊ app ကို ဘယ်တော့မှ မပို့ပါ။
-        App မှာ ဒီ Name တွေပဲ ပေါ်ပါတယ်။</p>
+      <p class="muted small" style="margin:0 0 10px">Provider ရွေးပါ → Model စာရင်းထဲက ရွေးပါ —
+        Model ID ကိုယ်တိုင် ရိုက်စရာ မလိုပါ။ Key ကို server (D1) မှာသာ သိမ်းထားပါတယ်၊
+        app ကို ဘယ်တော့မှ မပို့ပါ။ App မှာ ဒီ Name တွေပဲ ပေါ်ပါတယ်။</p>
       <div class="row" style="margin-bottom:8px">
         <input id="modelName" type="text" placeholder="Model Name (ဥပမာ — ChatGPT Pro)" maxlength="100">
         <input id="modelKey" type="password" placeholder="API Key" autocomplete="off">
@@ -93,8 +123,9 @@
           <option value="groq">Groq</option>
           <option value="other">Other</option>
         </select>
-        <input id="modelId" type="text" placeholder="Model ID (ဥပမာ — gpt-4o-mini)" maxlength="200">
-        <input id="modelVersion" type="text" placeholder="Version (ဥပမာ — v1)" maxlength="100">
+        <select id="modelSelect"></select>
+        <input id="modelId" type="text" placeholder="Model ID — ကိုယ်တိုင် ရိုက်ပါ" maxlength="200" hidden>
+        <input id="modelVersion" type="text" placeholder="Version (ဥပမာ — v1)" maxlength="100" value="v1">
       </div>
       <div class="row" style="margin-bottom:8px" id="modelEndpointRow" hidden>
         <input id="modelEndpoint" type="url" placeholder="Endpoint URL (https://…/chat/completions)">
@@ -109,6 +140,8 @@
         <tbody id="modelsBody"><tr><td colspan="6" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
+        </section>
+        <section data-section="task-models">
     <div class="card">
       <h3 style="margin:0 0 8px">Task Models — Task တစ်ခုချင်းစီအတွက် Model သတ်မှတ်ရန်</h3>
       <p class="muted small" style="margin:0 0 10px">Chat တစ်ခုတည်းမှာ Task အားလုံး မေးလို့ရပါတယ် —
@@ -121,6 +154,8 @@
         <tbody id="taskModelsBody"><tr><td colspan="3" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
+        </section>
+        <section data-section="files">
     <div class="card">
       <h3 style="margin:0 0 8px">ဖိုင်များ (R2) — QR နဲ့ Share ထားတဲ့ ဖိုင်တွေ</h3>
       <p class="muted small" style="margin:0 0 10px">App ကနေ တင်ထားတဲ့ ဖိုင်တွေ — public r2.dev link နဲ့
@@ -132,9 +167,14 @@
         <tbody id="filesBody"><tr><td colspan="5" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
       </table>
     </div>
+        </section>
+        <section data-section="activity">
     <div class="card">
       <h3 style="margin:0 0 8px">နောက်ဆုံး လုပ်ဆောင်မှု</h3>
       <div id="activity" class="muted small">—</div>
+    </div>
+        </section>
+      </div>
     </div>
   </div>
 
