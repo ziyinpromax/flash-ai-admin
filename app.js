@@ -125,6 +125,7 @@
     ["website", "Website"],
     ["apk", "APK / Web App Builder"],
     ["workflow", "Workflow"],
+    ["phone", "My Phone Control"],
   ];
   async function loadTaskModels() {
     const r = await api("/api/admin/task-assignments", { token }, true);
