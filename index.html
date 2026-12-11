@@ -36,14 +36,22 @@
   .msg { color:var(--red); min-height:18px; font-size:13px; }
   .muted { color:var(--muted); font-size:13px; }
   .small { font-size:12px; }
-  /* Tables are wider than a phone screen (models table has 7 cols) —
-     scroll them inside the card instead of spilling off the page
-     (2026-12-12, admin screenshot: On/Off column cut off at the
-     right edge). Version is always "v1", so hide it on phones. */
+  /* Tables are wider than a phone screen — scroll them inside the
+     card instead of spilling off the page (2026-12-12). The other
+     tables keep that. The MODELS table goes further on phones: each
+     model becomes its own card, so everything — above all On/Off,
+     which is what the admin taps most — is visible with NO sideways
+     swipe at all. Version is always "v1", so it is hidden. */
   .tableWrap { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .tableWrap table { min-width:620px; }
   @media (max-width:768px) {
-    #modelsTable th:nth-child(3), #modelsTable td:nth-child(3) { display:none; }
+    #modelsTable { min-width:0; }
+    #modelsTable thead { display:none; }
+    #modelsTable, #modelsTable tbody, #modelsTable tr, #modelsTable td { display:block; width:100%; }
+    #modelsTable tr { border:1px solid var(--line); border-radius:12px; margin-bottom:10px; padding:6px 10px; }
+    #modelsTable td { border:0; padding:3px 0; }
+    #modelsTable td:nth-child(3) { display:none; }
+    #modelsTable td[data-label]::before { content:attr(data-label) ": "; color:var(--muted); font-size:12px; }
   }
   .layout { display:flex; gap:12px; align-items:flex-start; }
   .sidebar { position:sticky; top:16px; width:200px; flex:none; background:var(--card);
@@ -195,7 +203,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261212e"></script>
-  <script src="app.js?v=20261212e"></script>
+  <script src="config.js?v=20261212f"></script>
+  <script src="app.js?v=20261212f"></script>
 </body>
 </html>
