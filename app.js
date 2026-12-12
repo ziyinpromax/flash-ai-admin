@@ -414,12 +414,110 @@
       + "<td><button class='danger' data-fact='del' data-key='" + esc(f.key) + "' data-name='" + esc(f.name) + "'>ဖျက်မည်</button></td></tr>"
     ).join("");
   }
+  // ---- Pro (v1.0.13) ----
+  // Admin sets the Pro prices + payment instructions shown in the
+  // app, and approves/rejects Pro requests. Payment itself happens
+  // outside the app (KBZPay/WavePay etc.) — approving here only
+  // grants the entitlement on the server. All server/user text is
+  // escaped before it touches innerHTML, same as everywhere else.
+  function proPlanLabel(plan) {
+    if (plan === "monthly") return "တစ်လစာ (Monthly)";
+    if (plan === "lifetime") return "တစ်သက်စာ (Lifetime)";
+    return String(plan == null ? "—" : plan);
+  }
+  function proStatusBadge(status) {
+    if (status === "approved") return "<span class='badge active'>အတည်ပြုပြီး</span>";
+    if (status === "rejected") return "<span class='badge blocked'>ငြင်းပယ်ပြီး</span>";
+    if (status === "pending") return "<span class='badge pending'>စောင့်ဆိုင်းနေသည်</span>";
+    return "<span class='badge pending'>" + esc(status || "—") + "</span>";
+  }
+  function setProConfig(config) {
+    const c = config || {};
+    $("proPriceMonthly").value = c.priceMonthly == null ? "" : String(c.priceMonthly);
+    $("proPriceLifetime").value = c.priceLifetime == null ? "" : String(c.priceLifetime);
+    $("proCurrency").value = c.currency == null ? "" : String(c.currency);
+    $("proPaymentMethods").value = c.paymentMethods == null ? "" : String(c.paymentMethods);
+  }
+  function proConfigMsg(text, ok) {
+    const el = $("proConfigMsg");
+    el.textContent = text;
+    el.classList.toggle("ok", !!ok);
+  }
+  function proMsg(text, ok) {
+    const el = $("proMsg");
+    el.textContent = text;
+    el.classList.toggle("ok", !!ok);
+  }
+  async function loadProConfig() {
+    proConfigMsg("ဖွင့်နေသည်…", false);
+    try {
+      const r = await api("/api/admin/pro/config", { token }, true);
+      if (!r.ok) { proConfigMsg(r.message || "Pro စျေးနှုန်း ဖွင့်မရပါ။", false); return; }
+      setProConfig(r.config);
+      proConfigMsg("", false);
+    } catch (e) {
+      proConfigMsg("Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။", false);
+    }
+  }
+  async function loadProRequests() {
+    const status = $("proStatusFilter").value === "all" ? "all" : "pending";
+    const body = $("proRequestsBody");
+    body.innerHTML = '<tr><td colspan="5" class="muted">ဖွင့်နေသည်…</td></tr>';
+    try {
+      const r = await api("/api/admin/pro/requests", { token, status }, true);
+      if (!r.ok) {
+        proMsg(r.message || "Pro တောင်းဆိုမှုများ ဖွင့်မရပါ။", false);
+        body.innerHTML = '<tr><td colspan="5" class="muted">—</td></tr>';
+        return false;
+      }
+      proMsg("", false);
+      const requests = r.requests || [];
+      if (!requests.length) {
+        body.innerHTML = '<tr><td colspan="5" class="muted">'
+          + (status === "all"
+            ? "Pro တောင်းဆိုမှု မရှိသေးပါ။"
+            : "စောင့်ဆိုင်းနေတဲ့ Pro တောင်းဆိုမှု မရှိပါ။")
+          + "</td></tr>";
+        return true;
+      }
+      body.innerHTML = requests.map((q) => {
+        const pending = q.status === "pending";
+        return "<tr><td>" + esc(q.gmail) + "</td>"
+          + "<td>" + esc(proPlanLabel(q.plan)) + "</td>"
+          + "<td class='small'>" + esc((q.created_at || "").slice(0, 16).replace("T", " ") || "—")
+          + (q.decided_at
+            ? "<br><span class='muted'>ဆုံးဖြတ်: "
+              + esc(String(q.decided_at).slice(0, 16).replace("T", " ")) + "</span>"
+            : "")
+          + "</td>"
+          + "<td>" + proStatusBadge(q.status) + "</td>"
+          + "<td>" + (pending
+            ? "<button data-pact='approve' data-id='" + esc(q.id) + "' data-gmail='" + esc(q.gmail)
+              + "' data-plan='" + esc(proPlanLabel(q.plan)) + "'>အတည်ပြုမည်</button> "
+              + "<button class='danger' data-pact='reject' data-id='" + esc(q.id)
+              + "' data-gmail='" + esc(q.gmail)
+              + "' data-plan='" + esc(proPlanLabel(q.plan)) + "'>ငြင်းမည်</button>"
+            : "")
+          + "</td></tr>";
+      }).join("");
+      return true;
+    } catch (e) {
+      proMsg("Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။", false);
+      body.innerHTML = '<tr><td colspan="5" class="muted">—</td></tr>';
+      return false;
+    }
+  }
+  async function loadPro() {
+    await loadProConfig();
+    await loadProRequests();
+  }
   async function refresh() {
     await loadStats();
     await loadUsers($("search").value.trim());
     await loadModels();
     await loadTaskModels();
     await loadFiles();
+    await loadPro();
     await loadUsage();
     await loadActivity();
   }
@@ -566,6 +664,73 @@
     }
   });
 
+  // ---- Pro config save + request approve/reject (v1.0.13) ----
+  $("proConfigSaveBtn").addEventListener("click", async () => {
+    const priceMonthly = $("proPriceMonthly").value.trim();
+    const priceLifetime = $("proPriceLifetime").value.trim();
+    const monthly = Number(priceMonthly);
+    const lifetime = Number(priceLifetime);
+    if (!priceMonthly || !priceLifetime
+        || !Number.isFinite(monthly) || !Number.isFinite(lifetime)
+        || monthly < 0 || lifetime < 0) {
+      proConfigMsg("စျေးနှုန်းနှစ်ခုလုံး 0 သို့မဟုတ် 0 ထက် ကြီးတဲ့ ကိန်းဂဏန်း ထည့်ပါ။", false);
+      return;
+    }
+    const btn = $("proConfigSaveBtn");
+    btn.disabled = true;
+    proConfigMsg("သိမ်းနေသည်…", false);
+    try {
+      const r = await api("/api/admin/pro/config", {
+        token,
+        priceMonthly,
+        priceLifetime,
+        currency: $("proCurrency").value.trim(),
+        paymentMethods: $("proPaymentMethods").value.trim(),
+      });
+      if (!r.ok) { proConfigMsg(r.message || "မရပါ။", false); return; }
+      if (r.config) setProConfig(r.config);
+      proConfigMsg("သိမ်းပြီးပါပြီ ✓", true);
+    } catch (e) {
+      proConfigMsg("Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။", false);
+    } finally {
+      btn.disabled = false;
+    }
+  });
+  $("proStatusFilter").addEventListener("change", () => loadProRequests());
+  $("proRefreshBtn").addEventListener("click", () => loadProRequests());
+  $("proRequestsBody").addEventListener("click", async (e) => {
+    const btn = e.target.closest("button[data-pact]");
+    if (!btn || btn.disabled) return;
+    const act = btn.getAttribute("data-pact");
+    const gmail = btn.getAttribute("data-gmail");
+    const plan = btn.getAttribute("data-plan");
+    const question = act === "approve"
+      ? gmail + " ကို Pro (" + plan + ") အတည်ပြုမှာလား?"
+      : gmail + " ရဲ့ Pro (" + plan + ") တောင်းဆိုမှုကို ငြင်းပယ်မှာလား?";
+    if (!confirm(question)) return;
+    btn.disabled = true;
+    proMsg(act === "approve" ? "အတည်ပြုနေသည်…" : "ငြင်းပယ်နေသည်…", false);
+    try {
+      const r = await api("/api/admin/pro/" + act, { token, id: btn.getAttribute("data-id") });
+      if (!r.ok) {
+        // Conflict (already decided elsewhere) or auth failure —
+        // show the server's message and re-list so the row's real
+        // state is what the admin sees.
+        const message = r.message || "မရပါ။";
+        await loadProRequests();
+        proMsg(message, false);
+        return;
+      }
+      const message = r.already
+        ? "ဒီတောင်းဆိုမှုကို ဆုံးဖြတ်ပြီးသားပါ။"
+        : act === "approve" ? "အတည်ပြုပြီးပါပြီ ✓" : "ငြင်းပယ်ပြီးပါပြီ။";
+      if (await loadProRequests()) proMsg(message, true);
+    } catch (err) {
+      btn.disabled = false;
+      proMsg("Worker နဲ့ ချိတ်မရပါ — WORKER_URL စစ်ပါ။", false);
+    }
+  });
+
   // v1.0.4 — backend not configured: the Worker URL is still the
   // placeholder (the auth backend is not deployed yet — it needs
   // the D1-capable Cloudflare token). Say so plainly and disable
@@ -606,6 +771,9 @@
     });
     $("sidebar").classList.remove("open");
     window.scrollTo(0, 0);
+    // Pro requests are time-sensitive — re-list on entering the
+    // section (config is left alone so unsaved edits survive).
+    if (name === "pro" && token) loadProRequests();
   }
   document.querySelectorAll("#sidebar button[data-section]").forEach((b) => {
     b.addEventListener("click", () => showSection(b.getAttribute("data-section")));
