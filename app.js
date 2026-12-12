@@ -180,7 +180,8 @@
     chatgpt: ["gpt-4o-mini", "gpt-4o"],
     gemini: ["gemini-3.8-flash", "gemini-3.5-flash-lite",
       "gemini-3.1-flash-lite", "gemini-flash-latest",
-      "gemma-4-31b-it", "gemma-4-26b-a4b-it"],
+      "gemma-4-31b-it", "gemma-4-26b-a4b-it",
+      "gemini-2.5-flash-image"],
     groq: ["openai/gpt-oss-120b", "openai/gpt-oss-20b",
       "qwen/qwen3.8-27b"],
     openrouter: ["meta/muse-ember-1.1:free",
@@ -216,6 +217,8 @@
       "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
       "@cf/ibm-granite/granite-4.0-h-micro",
       "@cf/mistralai/mistral-small-3.1-24b-instruct",
+      "@cf/black-forest-labs/flux-1-schnell",
+      "@cf/black-forest-labs/flux-2-klein-4b",
     ],
     other: [],
   };
@@ -291,6 +294,9 @@
     "@cf/aisingapore/gemma-sea-lion-v4-27b-it": "စာဖြေ — မြန်မာ/အရှေ့တောင်အာရှ စာ ကောင်း",
     "@cf/ibm-granite/granite-4.0-h-micro": "စာဖြေ — သေး + မြန်တယ်",
     "@cf/mistralai/mistral-small-3.1-24b-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
+    "gemini-2.5-flash-image": "ပုံထုတ် + ပုံပြင် — စာဖြေ Model မဟုတ်ပါ",
+    "@cf/black-forest-labs/flux-1-schnell": "ပုံထုတ် — စာဖြေ Model မဟုတ်ပါ",
+    "@cf/black-forest-labs/flux-2-klein-4b": "ပုံထုတ် + ပုံပြင် — စာဖြေ Model မဟုတ်ပါ",
   };
   function updateModelInfo() {
     const sel = $("modelSelect");
@@ -361,7 +367,10 @@
     const r = await api("/api/admin/task-assignments", { token }, true);
     if (!r.ok) { $("taskMsg").textContent = r.message || "Task Models ဖွင့်မရပါ။"; return; }
     const assignments = r.assignments || {};
-    const options = (selected) => "<option value=''>— none —</option>" + cachedModels.map((m) =>
+    // Task dropdowns: enabled CHAT models only — an image model
+    // assigned to a task can never answer it (v1.0.12 audit).
+    const chatModels = cachedModels.filter((m) => m.enabled !== 0 && !m.is_image);
+    const options = (selected) => "<option value=''>— none —</option>" + chatModels.map((m) =>
       "<option value='" + esc(m.display_name) + "'" + (m.display_name === selected ? " selected" : "") + ">"
       + esc(m.display_name) + "</option>").join("");
     $("taskModelsBody").innerHTML = TASKS.map(([id, label]) =>
