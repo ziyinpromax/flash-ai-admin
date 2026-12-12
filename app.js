@@ -164,6 +164,13 @@
   //   has no card, so it will fail — never auto-charge.
   //   FIXED the same day: llama-3.1-8b "fp8" (planned deprecation
   //   2026-11-20) -> "fp8-fast".
+  //   REMOVED 2026-12-12: 6 more IDs Cloudflare RETIRED on
+  //   2026-11-20 (changelog 2026-11-05; calls now fail HTTP 410 /
+  //   error 5028) — llama-3.2-1b, llama-3.2-3b, qwen3-30b-a3b-fp8,
+  //   qwq-32b, deepseek-r1-distill-qwen-32b, nemotron-3-120b-a12b
+  //   (the old Tests 8, 15, 17, 18, 20, 21). They were still in
+  //   this picker, so the admin could add a dead model. If one
+  //   was added earlier, its calls fail until he deletes it here.
   //   Image/audio models (FLUX, Whisper, MeloTTS) are free too
   //   but NOT in this chat picker — they return image/audio, not
   //   a text reply, so the chat call cannot use them. No model is
@@ -198,20 +205,14 @@
       "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
       "@cf/meta/llama-3.1-70b-instruct-fp8-fast",
       "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
-      "@cf/meta/llama-3.2-1b-instruct",
-      "@cf/meta/llama-3.2-3b-instruct",
       "@cf/meta/llama-3.2-11b-vision-instruct",
       "@cf/meta/llama-4-scout-17b-16e-instruct",
       "@cf/google/gemma-4-26b-a4b-it",
       "@cf/google/gemma-3-12b-it",
       "@cf/qwen/qwen3.8-27b",
-      "@cf/qwen/qwen3-30b-a3b-fp8",
       "@cf/qwen/qwen2.5-coder-32b-instruct",
-      "@cf/qwen/qwq-32b",
-      "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
       "@cf/zai-org/glm-4.7-flash",
       "@cf/moonshotai/kimi-k2.5",
-      "@cf/nvidia/nemotron-3-120b-a12b",
       "@cf/aisingapore/gemma-sea-lion-v4-27b-it",
       "@cf/ibm-granite/granite-4.0-h-micro",
       "@cf/mistralai/mistral-small-3.1-24b-instruct",
@@ -229,7 +230,7 @@
     cerebras: "အလကား မဟုတ်ဘူး — တစ်ခါသုံး $5 trial credit, ကတ်လိုတယ်, ၃၀ ရက်။ Key လိုတယ်။",
     sambanova: "အလကား (ကတ်မလို) — စာဖြေ။ Key လိုတယ်။",
     nvidia: "အလကား — စာဖြေ + ပုံကြည့်နိုင်တဲ့ model တွေ။ Key လိုတယ်။",
-    cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၂၃ ခု, Muse Ember 1.1 အပါအဝင် — Dec 15 ထိပဲ Free)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
+    cloudflare: "အလကား — တစ်ရက် 10,000 Neurons။ စာဖြေ (Chat model ၁၇ ခု, Muse Ember 1.1 အပါအဝင် — Dec 15 ထိပဲ Free)။ Key မထည့်လဲ ရတယ် — ထည့်ပြီးသား key သုံးမယ်။",
     other: "ကိုယ်ပိုင် endpoint — Model ID + Endpoint URL ကိုယ်တိုင် ရိုက်ရတယ်။ Key လိုတယ်။",
   };
   // What EACH model can do — shown in the picker itself (the ID
@@ -279,20 +280,14 @@
     "@cf/meta/llama-3.3-70b-instruct-fp8-fast": "စာဖြေ — အကောင်းဆုံး, မြန်တယ်",
     "@cf/meta/llama-3.1-70b-instruct-fp8-fast": "စာဖြေ — ကောင်း, မြန်တယ်",
     "@cf/meta/llama-3.1-8b-instruct-fp8-fast": "စာဖြေ — မြန်ဆုံး, ပေါ့ပါးတယ်",
-    "@cf/meta/llama-3.2-1b-instruct": "စာဖြေ — အသေးဆုံး, အမြန်ဆုံး",
-    "@cf/meta/llama-3.2-3b-instruct": "စာဖြေ — သေး + မြန်တယ်",
     "@cf/meta/llama-3.2-11b-vision-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
     "@cf/meta/llama-4-scout-17b-16e-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ် — စာရှည်ကြီး ဖတ်နိုင်တယ်",
     "@cf/google/gemma-4-26b-a4b-it": "စာဖြေ — မြန်မာစာ ကောင်း",
     "@cf/google/gemma-3-12b-it": "စာဖြေ — မြန်မာစာ ကောင်း, မြန်တယ်",
     "@cf/qwen/qwen3.8-27b": "စာဖြေ + ပုံကြည့်နိုင်တယ် + Code",
-    "@cf/qwen/qwen3-30b-a3b-fp8": "စာဖြေ + ကျိုးကြောင်းဆင်ခြင်နိုင်တယ်",
     "@cf/qwen/qwen2.5-coder-32b-instruct": "Code အကောင်းဆုံး",
-    "@cf/qwen/qwq-32b": "ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — သင်္ချာ/တွေးခေါ်မှု ကောင်း",
-    "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b": "ကျိုးကြောင်းဆင်ခြင်နိုင်တယ် — သင်္ချာ/တွေးခေါ်မှု ကောင်း",
     "@cf/zai-org/glm-4.7-flash": "စာဖြေ + Code — မြန်တယ်",
     "@cf/moonshotai/kimi-k2.5": "စာဖြေ + Code — စာရှည် ဖတ်နိုင်တယ်",
-    "@cf/nvidia/nemotron-3-120b-a12b": "စာဖြေ — အကြီးကြီး",
     "@cf/aisingapore/gemma-sea-lion-v4-27b-it": "စာဖြေ — မြန်မာ/အရှေ့တောင်အာရှ စာ ကောင်း",
     "@cf/ibm-granite/granite-4.0-h-micro": "စာဖြေ — သေး + မြန်တယ်",
     "@cf/mistralai/mistral-small-3.1-24b-instruct": "စာဖြေ + ပုံကြည့်နိုင်တယ်",
