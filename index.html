@@ -15,8 +15,12 @@
   .sub { color:var(--muted); font-size:13px; margin:0 0 16px; }
   .card { background:var(--card); border:1px solid var(--line);
     border-radius:14px; padding:14px; margin-bottom:12px; }
-  input, select, button { font-size:15px; padding:10px 12px; border-radius:10px;
+  input, select, button, textarea { font-size:15px; padding:10px 12px; border-radius:10px;
     border:1px solid var(--line); background:#120A2B; color:var(--text); }
+  textarea { width:100%; font-family:inherit; resize:vertical; }
+  .field { flex:1; min-width:160px; }
+  .field label { display:block; color:var(--muted); font-size:12px; margin-bottom:4px; }
+  .field input { width:100%; }
   button { background:var(--accent); border:0; cursor:pointer; font-weight:700; }
   button.ghost { background:transparent; border:1px solid var(--line); }
   button.danger { background:#7F1D1D; }
@@ -33,7 +37,9 @@
     font-size:11px; font-weight:700; }
   .badge.active { background:#064E3B; color:var(--green); }
   .badge.blocked { background:#7F1D1D; color:var(--red); }
+  .badge.pending { background:#451A03; color:var(--gold); }
   .msg { color:var(--red); min-height:18px; font-size:13px; }
+  .msg.ok { color:var(--green); }
   .muted { color:var(--muted); font-size:13px; }
   .small { font-size:12px; }
   /* Tables are wider than a phone screen — scroll them inside the
@@ -98,6 +104,7 @@
         <button data-section="models" class="active">AI Models</button>
         <button data-section="task-models">Task Models</button>
         <button data-section="files">ဖိုင်များ</button>
+        <button data-section="pro">Pro</button>
         <button data-section="activity">လုပ်ဆောင်မှု</button>
       </nav>
       <div class="main">
@@ -193,6 +200,51 @@
       </table></div>
     </div>
         </section>
+        <section data-section="pro">
+    <div class="card">
+      <h3 style="margin:0 0 8px">Pro — စျေးနှုန်းနှင့် ငွေပေးချေမှု</h3>
+      <p class="muted small" style="margin:0 0 10px">ဒီအချက်အလက်တွေကို app မှာ Pro ဝယ်ချင်သူတွေ
+        မြင်ရပါမယ်။ ငွေပေးချေနည်းမှာ KBZPay / WavePay စတဲ့ နံပါတ်နဲ့ ငွေလွှဲပုံကို ရေးထားပါ။</p>
+      <div class="row" style="margin-bottom:8px">
+        <div class="field">
+          <label for="proPriceMonthly">တစ်လစာ စျေးနှုန်း (Monthly)</label>
+          <input id="proPriceMonthly" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="proPriceLifetime">တစ်သက်စာ စျေးနှုန်း (Lifetime)</label>
+          <input id="proPriceLifetime" type="number" min="0" step="any" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="proCurrency">ငွေကြေး (Currency)</label>
+          <input id="proCurrency" type="text" maxlength="20" placeholder="ဥပမာ — MMK / THB">
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label for="proPaymentMethods">ငွေပေးချေနည်း / ညွှန်ကြားချက်</label>
+        <textarea id="proPaymentMethods" rows="4" maxlength="2000"
+          placeholder="ဥပမာ — KBZPay / WavePay နံပါတ်နှင့် ငွေလွှဲပုံကို ဒီမှာ ရေးပါ"></textarea>
+      </div>
+      <div class="row">
+        <button id="proConfigSaveBtn">သိမ်းမည်</button>
+      </div>
+      <p class="msg" id="proConfigMsg"></p>
+    </div>
+    <div class="card">
+      <h3 style="margin:0 0 8px">Pro တောင်းဆိုမှုများ</h3>
+      <div class="row" style="margin-bottom:8px">
+        <select id="proStatusFilter">
+          <option value="pending">စောင့်ဆိုင်းနေသူများ (Pending)</option>
+          <option value="all">အားလုံး (All)</option>
+        </select>
+        <button class="ghost" id="proRefreshBtn">ပြန်ဖွင့်မည်</button>
+      </div>
+      <p class="msg" id="proMsg"></p>
+      <div class="tableWrap"><table>
+        <thead><tr><th>Gmail</th><th>Plan</th><th>တောင်းဆိုသည့်ရက်</th><th>အခြေအနေ</th><th></th></tr></thead>
+        <tbody id="proRequestsBody"><tr><td colspan="5" class="muted">ဖွင့်နေသည်…</td></tr></tbody>
+      </table></div>
+    </div>
+        </section>
         <section data-section="activity">
     <div class="card">
       <h3 style="margin:0 0 8px">Model အသုံးပြုမှု — AI ခေါ်တာ ဘယ်လောက်၊ ဘယ် Model လဲ</h3>
@@ -207,7 +259,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=20261212g"></script>
-  <script src="app.js?v=20261212g"></script>
+  <script src="config.js?v=20261212h"></script>
+  <script src="app.js?v=20261212h"></script>
 </body>
 </html>
